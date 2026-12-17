@@ -6,7 +6,7 @@ on:
   - cron: "0 * * * *"
 jobs:
   status-build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     if: github.event.pull_request.merged == false
     steps:
       - uses: actions/checkout@v7
@@ -35,6 +35,12 @@ jobs:
               exit 1
           fi
         shell: bash
+      -
+        name: Set up Docker
+        if: steps.status.outcome == 'success' || github.event_name != 'schedule'
+        uses: docker/setup-docker-action@v5
+        with:
+          version: type=archive,version=29.10.2
       -
         name: Login to DockerHub
         if: steps.status.outcome == 'success' || github.event_name != 'schedule'
